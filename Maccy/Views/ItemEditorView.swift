@@ -210,6 +210,7 @@ struct ItemEditorView: View {
       $0.type == stringType
     }) {
       historyItem.contents[index].value = data
+      historyItem.contents[index].digest = HistoryItemContent.digest(data)
     } else {
       historyItem.contents.append(
         HistoryItemContent(type: stringType, value: data)
