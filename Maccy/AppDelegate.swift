@@ -116,7 +116,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
       statusBarButton: statusItem.button,
       onClose: {
         AppState.shared.popup.reset()
-        AppState.shared.history.all.forEach { $0.releaseLargeImages() }
+        AppState.shared.history.allDecorators.forEach { $0.releaseLargeImages() }
       }
     ) {
       ContentView()

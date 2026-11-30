@@ -15,6 +15,10 @@ class History: ItemsContainer { // swiftlint:disable:this type_body_length
 
   var pasteStack: PasteStack?
 
+  var allDecorators: [HistoryItemDecorator] {
+    allPinnedItems + allUnpinnedItems
+  }
+
   var items: ConcatenatedCollection<HistoryItemDecorator> {
     switch Defaults[.pinTo] {
     case .top:
