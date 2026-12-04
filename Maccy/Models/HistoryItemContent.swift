@@ -32,4 +32,22 @@ class HistoryItemContent {
 
     return value == other.value
   }
+
+  // Reading `value` while an Observation callback is re-evaluating the same
+  // property makes SwiftData assert on macOS 26 (EXC_BREAKPOINT / SIGTRAP in
+  // Debug builds). Fetching through a throwaway context keeps the blob read
+  // out of the observed main context, which avoids the assertion entirely.
+  func detachedValue() -> Data? {
+    guard !hasChanges, let context = modelContext else {
+      // Not persisted yet (or dirty in memory): `value` is still an in-memory
+      // value, so reading it directly is safe.
+      return value
+    }
+
+    let id = persistentModelID
+    let descriptor = FetchDescriptor<HistoryItemContent>(
+      predicate: #Predicate { $0.persistentModelID == id }
+    )
+    return try? ModelContext(context.container).fetch(descriptor).first?.value
+  }
 }

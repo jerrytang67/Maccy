@@ -265,8 +265,21 @@ class HistoryItemDecorator: Identifiable, Hashable, HasVisibility {
   }
 
   private func synchronizeItemText() {
-    previewText = withObservationTracking {
-      SizedString(item.previewableText, maxParagraphBytes: Self.previewMaxParagraphSize)
+    // Read the blob OUTSIDE the observation closure. SwiftData asserts
+    // (EXC_BREAKPOINT on macOS 26) whenever an @Attribute(.externalStorage)
+    // getter is evaluated while withObservationTracking is building its access
+    // list -- regardless of which context the read goes through.
+    let text = SizedString(item.previewableText, maxParagraphBytes: Self.previewMaxParagraphSize)
+    guard text.string != previewText.string else {
+      return
+    }
+    previewText = text
+
+    // Observe a plain attribute instead. `title` changes when OCR finishes or
+    // when the item is retitled, which are the only events that can change the
+    // preview text of an already-created decorator.
+    _ = withObservationTracking {
+      item.title
     } onChange: { [weak self] in
       DispatchQueue.main.async { [weak self] in
         self?.synchronizeItemText()

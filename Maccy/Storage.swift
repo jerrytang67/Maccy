@@ -42,15 +42,11 @@ class Storage {
   }
 
   // Reads `value` through a throwaway context, so the blob isn't kept in memory
-  // by the long-lived model for the rest of the session.
+  // by the long-lived model for the rest of the session, and so Observation
+  // callbacks never re-read externalStorage on the observed context (which
+  // makes SwiftData assert in Debug builds).
   func detachedValue(of content: HistoryItemContent) -> Data? {
-    let id = content.persistentModelID
-    let descriptor = FetchDescriptor<HistoryItemContent>(predicate: #Predicate { $0.persistentModelID == id })
-    guard !content.hasChanges, let detached = try? ModelContext(container).fetch(descriptor).first else {
-      return content.value
-    }
-
-    return detached.value
+    content.detachedValue()
   }
 
   // Contents stored before `value` became external storage stay inline in SQLite

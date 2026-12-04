@@ -256,13 +256,13 @@ class HistoryItem {
       return types.contains(NSPasteboard.PasteboardType(content.type))
     })
 
-    return content?.value
+    return content?.detachedValue()
   }
 
   private func allContentData(_ types: [NSPasteboard.PasteboardType]) -> [Data] {
     return contents
       .filter { types.contains(NSPasteboard.PasteboardType($0.type)) }
-      .compactMap { $0.value }
+      .compactMap { $0.detachedValue() }
   }
 
   nonisolated private static let textRecognitionQueue = DispatchQueue(
